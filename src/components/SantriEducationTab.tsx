@@ -18,9 +18,10 @@ import {
 
 interface Props {
   studentId: number;
+  hidePortalLink?: boolean;
 }
 
-const SantriEducationTab: React.FC<Props> = ({ studentId }) => {
+const SantriEducationTab: React.FC<Props> = ({ studentId, hidePortalLink = false }) => {
   const { data: response, isLoading, isError, refetch } = useGetStudentEducationHistoryQuery(studentId);
   const tarbiyahWebUrl = import.meta.env.VITE_TARBIYAH_WEB_URL || 'http://localhost:8002';
 
@@ -227,17 +228,19 @@ const SantriEducationTab: React.FC<Props> = ({ studentId }) => {
       </div>
 
       {/* Footer Portal Link ke Tarbiyah */}
-      <div className="pt-2 flex justify-end">
-        <Button
-          variant="outline"
-          size="sm"
-          className="gap-1.5 text-xs"
-          onClick={handleOpenTarbiyah}
-        >
-          <span>Buka Portal E-Rapor & Akademik (Tarbiyah)</span>
-          <ExternalLink className="h-3.5 w-3.5" />
-        </Button>
-      </div>
+      {!hidePortalLink && (
+        <div className="pt-2 flex justify-end">
+          <Button
+            variant="outline"
+            size="sm"
+            className="gap-1.5 text-xs"
+            onClick={handleOpenTarbiyah}
+          >
+            <span>Buka Portal E-Rapor & Akademik (Tarbiyah)</span>
+            <ExternalLink className="h-3.5 w-3.5" />
+          </Button>
+        </div>
+      )}
     </div>
   );
 };

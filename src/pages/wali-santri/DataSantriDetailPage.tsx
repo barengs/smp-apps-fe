@@ -3,7 +3,8 @@ import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import WaliSantriLayout from '@/layouts/WaliSantriLayout';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, User, MapPin, Phone, Mail, Home, School, AlertTriangle, FileText } from 'lucide-react';
+import { ArrowLeft, User, MapPin, Phone, Mail, Home, School, AlertTriangle, FileText, GraduationCap } from 'lucide-react';
+import SantriEducationTab from '@/components/SantriEducationTab';
 import {
   useGetStudentDetailQuery,
   useGetStudentViolationsQuery,
@@ -163,8 +164,12 @@ const DataSantriDetailPage: React.FC = () => {
 
         {/* Content Tabs */}
         <Tabs defaultValue="biodata" className="w-full">
-            <TabsList className="grid w-full md:w-auto grid-cols-3 bg-white h-auto p-1 border shadow-sm rounded-lg mb-6">
+            <TabsList className="grid w-full md:w-auto grid-cols-2 sm:grid-cols-4 bg-white h-auto p-1 border shadow-sm rounded-lg mb-6">
                 <TabsTrigger value="biodata" className="data-[state=active]:bg-blue-50 data-[state=active]:text-blue-700 py-2.5">Biodata</TabsTrigger>
+                <TabsTrigger value="pendidikan" className="data-[state=active]:bg-emerald-50 data-[state=active]:text-emerald-700 py-2.5">
+                  <GraduationCap className="h-4 w-4 mr-1.5 hidden sm:inline" />
+                  Pendidikan
+                </TabsTrigger>
                 <TabsTrigger value="pelanggaran" className="data-[state=active]:bg-red-50 data-[state=active]:text-red-700 py-2.5">Riwayat Pelanggaran</TabsTrigger>
                 <TabsTrigger value="perizinan" className="data-[state=active]:bg-green-50 data-[state=active]:text-green-700 py-2.5">Riwayat Perizinan</TabsTrigger>
             </TabsList>
@@ -236,6 +241,10 @@ const DataSantriDetailPage: React.FC = () => {
                         </CardContent>
                     </Card>
                 </div>
+            </TabsContent>
+
+            <TabsContent value="pendidikan" className="mt-0">
+                <SantriEducationTab studentId={Number(id)} hidePortalLink />
             </TabsContent>
 
             <TabsContent value="pelanggaran" className="mt-0">
