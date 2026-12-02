@@ -1,16 +1,15 @@
-import React from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import DashboardLayout from '../../layouts/DashboardLayout';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ShieldAlert, LogOut, FileWarning, CalendarCheck, PlaneTakeoff, PlaneLanding, Loader2 } from 'lucide-react';
-import { useGetKamtibStatisticsQuery } from '../../store/slices/dashboardApi';
+import { ShieldAlert, LogOut, FileWarning, CalendarCheck, PlaneTakeoff, PlaneLanding, Loader2, Search, X } from 'lucide-react';
+import { useGetKamtibStatisticsQuery, useGetKamtibHolidayStudentsQuery } from '../../store/slices/dashboardApi';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from 'recharts';
 import { Progress } from '@/components/ui/progress';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { useGetKamtibHolidayStudentsQuery } from '../../store/slices/dashboardApi';
-import { useState } from 'react';
+import { Input } from '@/components/ui/input';
 
 const HolidayStudentsModal = ({ 
   isOpen, 
@@ -27,13 +26,89 @@ const HolidayStudentsModal = ({
     skip: !status || !isOpen
   });
 
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedRoom, setSelectedRoom] = useState('');
+
+  useEffect(() => {
+    if (isOpen) {
+      setSearchTerm('');
+      setSelectedRoom('');
+    }
+  }, [isOpen, status]);
+
+  const students = response?.data || [];
+
+  const roomOptions = useMemo(() => {
+    const rooms = new Set<string>();
+    students.forEach((s) => {
+      if (s.room_name) rooms.add(s.room_name);
+    });
+    return Array.from(rooms).sort((a, b) => a.localeCompare(b));
+  }, [students]);
+
+  const filteredStudents = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    return students.filter((s) => {
+      const matchesRoom = !selectedRoom || s.room_name === selectedRoom;
+      const matchesSearch =
+        !q ||
+        (s.nis || '').toLowerCase().includes(q) ||
+        (s.full_name || '').toLowerCase().includes(q) ||
+        (s.room_name || '').toLowerCase().includes(q);
+      return matchesRoom && matchesSearch;
+    });
+  }, [students, searchTerm, selectedRoom]);
+
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-4xl max-h-[85vh] flex flex-col">
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
+          <DialogTitle className="flex items-center justify-between pr-6">
+            <span>{title}</span>
+            {!isLoading && (
+              <span className="text-xs font-normal text-muted-foreground">
+                Menampilkan {filteredStudents.length} dari {students.length} santri
+              </span>
+            )}
+          </DialogTitle>
         </DialogHeader>
-        <div className="flex-1 overflow-hidden mt-4">
+
+        {/* Filter Bar */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-2">
+          <div className="relative">
+            <Search className="w-4 h-4 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2" />
+            <Input
+              type="text"
+              placeholder="Cari NIS atau nama santri..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-8 pr-8 h-9 text-sm"
+            />
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => setSearchTerm('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+          <select
+            value={selectedRoom}
+            onChange={(e) => setSelectedRoom(e.target.value)}
+            className="h-9 px-3 rounded-md border border-input bg-background text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+          >
+            <option value="">Semua Asrama (Kamar)</option>
+            {roomOptions.map((room) => (
+              <option key={room} value={room}>
+                {room}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex-1 overflow-hidden mt-3">
           {isLoading ? (
             <div className="space-y-2">
               <Skeleton className="h-10 w-full" />
@@ -41,7 +116,7 @@ const HolidayStudentsModal = ({
               <Skeleton className="h-10 w-full" />
             </div>
           ) : (
-            <ScrollArea className="h-[60vh] rounded-md border">
+            <ScrollArea className="h-[55vh] rounded-md border">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -52,8 +127,8 @@ const HolidayStudentsModal = ({
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {response?.data?.length ? (
-                    response.data.map((student, index) => (
+                  {filteredStudents.length ? (
+                    filteredStudents.map((student, index) => (
                       <TableRow key={student.id}>
                         <TableCell className="font-medium">{index + 1}</TableCell>
                         <TableCell>{student.nis}</TableCell>
@@ -64,7 +139,7 @@ const HolidayStudentsModal = ({
                   ) : (
                     <TableRow>
                       <TableCell colSpan={4} className="text-center h-24 text-muted-foreground">
-                        Tidak ada data santri.
+                        Tidak ada data santri yang sesuai filter.
                       </TableCell>
                     </TableRow>
                   )}
