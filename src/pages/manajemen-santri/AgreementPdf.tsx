@@ -86,6 +86,14 @@ interface AgreementPdfProps {
   kopSuratUrl?: string;
 }
 
+const getParentName = (student: Student): string => {
+  const parents = student.parents;
+  if (!parents) return '';
+  const parent = Array.isArray(parents) ? parents[0] : parents;
+  if (!parent) return '';
+  return [parent.first_name, parent.last_name].filter(Boolean).join(' ').trim();
+};
+
 const StudentDataSection = ({ student }: { student: Student }) => (
   <View style={{ marginBottom: 15, marginLeft: 20 }}>
     <View style={styles.row}>
@@ -106,7 +114,7 @@ const StudentDataSection = ({ student }: { student: Student }) => (
     <View style={styles.row}>
       <Text style={styles.label}>Nama Orang Tua/Wali</Text>
       <Text style={styles.colon}>:</Text>
-      <Text style={styles.value}>{student.parents?.name || student.parents?.[0]?.name || '-'}</Text>
+      <Text style={styles.value}>{getParentName(student) || '-'}</Text>
     </View>
   </View>
 );
@@ -152,7 +160,9 @@ export const AgreementPdf: React.FC<AgreementPdfProps> = ({ student, agreement, 
           <Text>Mengetahui,</Text>
           <Text>Orang Tua / Wali</Text>
           <View style={styles.signatureSpace} />
-          <Text>( ............................ )</Text>
+          <Text style={getParentName(student) ? { fontWeight: 'bold' } : undefined}>
+            {getParentName(student) || '( ............................ )'}
+          </Text>
         </View>
         <View style={styles.signatureBox}>
           <Text>Pamekasan, {new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</Text>
@@ -188,7 +198,9 @@ export const AgreementPdf: React.FC<AgreementPdfProps> = ({ student, agreement, 
           <Text>Mengetahui,</Text>
           <Text>Orang Tua / Wali</Text>
           <View style={styles.signatureSpace} />
-          <Text>( ............................ )</Text>
+          <Text style={getParentName(student) ? { fontWeight: 'bold' } : undefined}>
+            {getParentName(student) || '( ............................ )'}
+          </Text>
         </View>
         <View style={styles.signatureBox}>
           <Text>Pamekasan, {new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</Text>
@@ -223,7 +235,9 @@ export const AgreementPdf: React.FC<AgreementPdfProps> = ({ student, agreement, 
           <Text>Menyambung/Menyetujui,</Text>
           <Text>Orang Tua / Wali</Text>
           <View style={styles.signatureSpace} />
-          <Text>( ............................ )</Text>
+          <Text style={getParentName(student) ? { fontWeight: 'bold' } : undefined}>
+            {getParentName(student) || '( ............................ )'}
+          </Text>
         </View>
         <View style={styles.signatureBox}>
           <Text>Pamekasan, {new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</Text>
