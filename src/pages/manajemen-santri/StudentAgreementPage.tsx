@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import DashboardLayout from '@/layouts/DashboardLayout';
 import { 
   useGetStudentAgreementQuery, 
   useUpdateStudentAgreementStepMutation 
@@ -90,8 +91,20 @@ const StudentAgreementPage: React.FC = () => {
     }
   }, [agreementData]);
 
-  if (isLoading) return <div className="p-8 text-center">Memuat data perjanjian...</div>;
-  if (isError) return <div className="p-8 text-center text-red-500">Gagal memuat data santri.</div>;
+  if (isLoading) {
+    return (
+      <DashboardLayout title="Manajemen Perjanjian" role="administrasi">
+        <div className="p-8 text-center">Memuat data perjanjian...</div>
+      </DashboardLayout>
+    );
+  }
+  if (isError) {
+    return (
+      <DashboardLayout title="Manajemen Perjanjian" role="administrasi">
+        <div className="p-8 text-center text-red-500">Gagal memuat data santri.</div>
+      </DashboardLayout>
+    );
+  }
 
   const agreement = agreementData?.data;
   const student = agreementData?.student;
@@ -179,7 +192,8 @@ const StudentAgreementPage: React.FC = () => {
   const isCompleted = formData.contract_agreed && formData.compliance_agreed && formData.urine_test_agreed;
 
   return (
-    <div className="container mx-auto py-8 max-w-4xl">
+    <DashboardLayout title="Manajemen Perjanjian" role="administrasi">
+      <div className="container mx-auto py-4 px-4 max-w-4xl">
       <div className="mb-8">
         <Button variant="ghost" onClick={() => navigate(-1)} className="mb-4">
           <ChevronLeft className="mr-2 h-4 w-4" /> Kembali
@@ -363,7 +377,8 @@ const StudentAgreementPage: React.FC = () => {
           </Button>
         </div>
       )}
-    </div>
+      </div>
+    </DashboardLayout>
   );
 };
 
