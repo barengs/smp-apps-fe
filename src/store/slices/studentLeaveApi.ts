@@ -43,7 +43,26 @@ export interface StudentLeave {
   id: number;
   // NEW: nomor izin dari backend
   leave_number?: string | number;
-  student: { id: number; name: string; nis: string };
+  student: {
+    id: number;
+    name: string;
+    first_name?: string;
+    last_name?: string | null;
+    nis: string;
+    born_in?: string | null;
+    born_at?: string | null;
+    address?: string | null;
+    village?: string | null;
+    district?: string | null;
+    hostel?: { id: number; name: string } | null;
+    room?: { id: number; name: string } | null;
+    parents?: {
+      id: number;
+      name?: string;
+      first_name?: string;
+      last_name?: string | null;
+    } | null;
+  };
   leave_type: { id: number; name: string };
   academic_year: { id: number; name: string };
   start_date: string;

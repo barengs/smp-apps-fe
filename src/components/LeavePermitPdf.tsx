@@ -4,8 +4,9 @@ import React from 'react';
 import { Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer';
 import type { StudentLeave } from '@/store/slices/studentLeaveApi';
 import { Image } from '@react-pdf/renderer';
-// ADD: static import for pdf to avoid mixed dynamic+static warning
+// ADD: static import for pdf and qrcode to avoid dynamic chunk fetch 404 errors
 import { pdf } from '@react-pdf/renderer';
+import QRCode from 'qrcode';
 import { resolveKopSuratBase64 } from '@/utils/pdfExport';
 
 const styles = StyleSheet.create({
@@ -152,6 +153,37 @@ export const LeavePermitDocument: React.FC<{ leave: StudentLeave; qrDataUrl?: st
     }
   }
 
+  const formatTetala = () => {
+    const place = leave.student?.born_in?.trim();
+    const date = leave.student?.born_at ? formatDate(leave.student.born_at) : '';
+    if (place && date && date !== '-') return `${place}, ${date}`;
+    if (place) return place;
+    if (date && date !== '-') return date;
+    return '-';
+  };
+
+  const fullAddress = [
+    leave.student?.address,
+    leave.student?.village,
+    leave.student?.district,
+  ]
+    .filter(Boolean)
+    .join(', ');
+
+  const hostelInfo = leave.student?.hostel?.name
+    ? leave.student?.room?.name
+      ? `${leave.student.hostel.name} (${leave.student.room.name})`
+      : leave.student.hostel.name
+    : leave.student?.room?.name || '-';
+
+  const parentName =
+    leave.student?.parents?.name ||
+    [leave.student?.parents?.first_name, leave.student?.parents?.last_name]
+      .filter(Boolean)
+      .join(' ')
+      .trim() ||
+    '-';
+
   // Helper render row
   const FormRow = ({ label, value }: { label: string, value: string | undefined }) => (
     <View style={styles.row}>
@@ -178,13 +210,13 @@ export const LeavePermitDocument: React.FC<{ leave: StudentLeave; qrDataUrl?: st
         <View style={styles.formContainer}>
           <FormRow label="Nama" value={leave.student?.name} />
           <FormRow label="NIS" value={leave.student?.nis} />
-          <FormRow label="Te. Ta. La." value="-" />
-          <FormRow label="Alamat" value="-" />
-          <FormRow label="Asrama" value="-" />
+          <FormRow label="Te. Ta. La." value={formatTetala()} />
+          <FormRow label="Alamat" value={fullAddress || '-'} />
+          <FormRow label="Asrama" value={hostelInfo} />
           <FormRow label="Kelas Pend. Diniyah" value={kelasDiniyah} />
           <FormRow label="Kelas MIQ" value={kelasMiq} />
           <FormRow label="Kelas Pend. 'Ammiyah" value={kelasAmmiyah} />
-          <FormRow label="Wali/Orang Tua" value="-" />
+          <FormRow label="Wali/Orang Tua" value={parentName} />
           <FormRow label="Penjemput" value={leave.contact_person} />
           <FormRow label="No. HP" value={leave.contact_phone} />
           <FormRow label="Alasan Izin" value={leave.reason} />
@@ -261,7 +293,6 @@ export async function openLeavePermitPdf(leave: StudentLeave, kopSuratUrl?: stri
   const rawNumber = leave.leave_number != null ? String(leave.leave_number) : '';
   const content = rawNumber.trim();
   if (content) {
-    const { default: QRCode } = await import('qrcode');
     qrDataUrl = await QRCode.toDataURL(content, {
       errorCorrectionLevel: 'H',
       margin: 0,
