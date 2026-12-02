@@ -26,43 +26,13 @@ import {
 } from 'lucide-react';
 import { pdf } from '@react-pdf/renderer';
 import { AgreementPdf } from './AgreementPdf';
+import { getFullStorageUrl, imageUrlToBase64 } from '@/utils/pdfExport';
 
 const STEPS = [
   { id: 'contract', title: 'Perjanjian Kontrak', icon: FileText },
   { id: 'compliance', title: 'Taat UU & Peraturan', icon: ShieldCheck },
   { id: 'urine_test', title: 'Pernyataan Tes Urin', icon: FlaskConical },
 ];
-
-// Helper function to fetch image and convert to base64 to avoid CORS issues in PDF
-// and convert WebP to PNG since @react-pdf/renderer doesn't support WebP
-const fetchImageAsBase64 = async (url: string): Promise<string | undefined> => {
-  try {
-    const response = await fetch(url);
-    const blob = await response.blob();
-    
-    return new Promise((resolve) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        canvas.width = img.width;
-        canvas.height = img.height;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          resolve(undefined);
-          return;
-        }
-        ctx.drawImage(img, 0, 0);
-        // Convert to PNG as it's widely supported by @react-pdf/renderer
-        resolve(canvas.toDataURL('image/png'));
-      };
-      img.onerror = () => resolve(undefined);
-      img.src = URL.createObjectURL(blob);
-    });
-  } catch (error) {
-    console.error('Failed to fetch image as base64:', error);
-    return undefined;
-  }
-};
 
 const StudentAgreementPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -148,24 +118,20 @@ const StudentAgreementPage: React.FC = () => {
   const handleDownloadPdf = async () => {
     if (!agreement || !student) return;
 
-    const STORAGE_BASE_URL = import.meta.env.VITE_STORAGE_BASE_URL as string;
     const kopSurat = settingsData?.data?.kop_surat;
-    
-    // Use relative path to leverage Vite proxy and bypass CORS on local
-    let kopSuratUrl = undefined;
-    if (kopSurat) {
-      const cleanKop = kopSurat.startsWith('/') ? kopSurat.substring(1) : kopSurat;
-      // Use relative path starting with /storage to hit the Vite proxy
-      kopSuratUrl = `/storage/${cleanKop.startsWith('storage/') ? cleanKop.substring(8) : cleanKop}`;
-    }
+    let finalKopUrl: string | undefined = undefined;
 
     try {
       toast.loading('Menghasilkan dokumen PDF...', { id: 'pdf-gen' });
-      
-      // Fetch image as base64 to avoid CORS issues
-      let finalKopUrl = kopSuratUrl;
-      if (kopSuratUrl) {
-        finalKopUrl = await fetchImageAsBase64(kopSuratUrl);
+
+      if (kopSurat) {
+        const fullUrl = getFullStorageUrl(kopSurat);
+        if (fullUrl) {
+          finalKopUrl = (await imageUrlToBase64(fullUrl)) || fullUrl;
+        }
+      } else {
+        const fallbackUrl = `${window.location.origin}/images/KOP PESANTREN.png`;
+        finalKopUrl = (await imageUrlToBase64(fallbackUrl)) || fallbackUrl;
       }
 
       const blob = await pdf(
