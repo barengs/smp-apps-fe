@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import DashboardLayout from '@/layouts/DashboardLayout';
+import CustomBreadcrumb from '@/components/CustomBreadcrumb';
 import { 
   useGetStudentAgreementQuery, 
   useUpdateStudentAgreementStepMutation 
@@ -20,7 +21,8 @@ import {
   ChevronRight, 
   ChevronLeft, 
   Download,
-  CheckCircle2
+  CheckCircle2,
+  Users
 } from 'lucide-react';
 import { pdf } from '@react-pdf/renderer';
 import { AgreementPdf } from './AgreementPdf';
@@ -191,28 +193,39 @@ const StudentAgreementPage: React.FC = () => {
 
   const isCompleted = formData.contract_agreed && formData.compliance_agreed && formData.urine_test_agreed;
 
-  return (
-    <DashboardLayout title="Manajemen Perjanjian" role="administrasi">
-      <div className="container mx-auto py-4 px-4 max-w-4xl">
-      <div className="mb-8">
-        <Button variant="ghost" onClick={() => navigate(-1)} className="mb-4">
-          <ChevronLeft className="mr-2 h-4 w-4" /> Kembali
-        </Button>
-        <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3">
-          Manajemen Perjanjian Santri
-          {isCompleted && (
-            <Badge variant="success" className="h-6 gap-1">
-              <CheckCircle2 className="h-3 w-3" /> Selesai
-            </Badge>
-          )}
-        </h1>
-        <p className="text-muted-foreground mt-1">
-          {student?.first_name} {student?.last_name} ({student?.nis})
-        </p>
-      </div>
+  const breadcrumbItems = [
+    { label: 'Manajemen Santri', href: '/dashboard/santri', icon: <Users className="h-4 w-4" /> },
+    { label: 'Manajemen Perjanjian', href: '/dashboard/santri/perjanjian', icon: <FileText className="h-4 w-4" /> },
+    { label: 'Kelola Perjanjian' },
+  ];
 
+  return (
+    <DashboardLayout title="Kelola Perjanjian Santri" role="administrasi">
+      <div className="container mx-auto py-4 px-4 space-y-6">
+        <CustomBreadcrumb items={breadcrumbItems} />
+
+        <Card>
+          <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <CardTitle className="flex items-center gap-3 text-xl">
+                Manajemen Perjanjian Santri
+                {isCompleted && (
+                  <Badge variant="success" className="h-6 gap-1">
+                    <CheckCircle2 className="h-3 w-3" /> Selesai
+                  </Badge>
+                )}
+              </CardTitle>
+              <CardDescription className="mt-1">
+                {student?.first_name} {student?.last_name} ({student?.nis})
+              </CardDescription>
+            </div>
+            <Button variant="outline" size="sm" onClick={() => navigate('/dashboard/santri/perjanjian')}>
+              <ChevronLeft className="mr-1.5 h-4 w-4" /> Kembali ke Daftar
+            </Button>
+          </CardHeader>
+          <CardContent className="space-y-6">
       {/* Stepper Header */}
-      <div className="grid grid-cols-3 gap-4 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {STEPS.map((step, index) => {
           const Icon = step.icon;
           const isActive = currentStep === index;
@@ -377,6 +390,8 @@ const StudentAgreementPage: React.FC = () => {
           </Button>
         </div>
       )}
+          </CardContent>
+        </Card>
       </div>
     </DashboardLayout>
   );
