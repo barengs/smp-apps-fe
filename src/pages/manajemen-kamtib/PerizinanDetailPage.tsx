@@ -43,6 +43,49 @@ const PerizinanDetailPage: React.FC = () => {
 
   const [statusOpen, setStatusOpen] = React.useState(false);
 
+  const renderNotes = (rawNotes?: string | null): React.ReactNode => {
+    if (!rawNotes || rawNotes.trim() === "") return "-";
+    if (rawNotes.trim().startsWith("{")) {
+      try {
+        const parsed = JSON.parse(rawNotes) as {
+          kelasDiniyah?: string;
+          kelasMiq?: string;
+          kelasAmmiyah?: string;
+          startTime?: string;
+          endTime?: string;
+          notes?: string;
+        };
+        const items: Array<{ label: string; value: string }> = [];
+        if (parsed.kelasDiniyah) items.push({ label: "Kelas Diniyah", value: parsed.kelasDiniyah });
+        if (parsed.kelasMiq) items.push({ label: "Kelas MIQ", value: parsed.kelasMiq });
+        if (parsed.kelasAmmiyah) items.push({ label: "Kelas 'Ammiyah", value: parsed.kelasAmmiyah });
+        if (parsed.startTime || parsed.endTime) {
+          items.push({
+            label: "Jam Izin",
+            value: `${parsed.startTime || "-"} s/d ${parsed.endTime || "-"} WIB`,
+          });
+        }
+        if (parsed.notes && parsed.notes.trim() !== "") {
+          items.push({ label: "Keterangan", value: parsed.notes });
+        }
+        if (items.length === 0) return "-";
+        return (
+          <div className="space-y-1">
+            {items.map((item) => (
+              <div key={item.label} className="text-xs">
+                <span className="text-muted-foreground">{item.label}: </span>
+                <span className="font-medium">{item.value}</span>
+              </div>
+            ))}
+          </div>
+        );
+      } catch {
+        return rawNotes;
+      }
+    }
+    return rawNotes;
+  };
+
   const rows: Array<{ label: string; value: React.ReactNode }> = [
     { label: "Nomor Izin", value: leave?.leave_number != null && String(leave.leave_number).trim() !== "" ? String(leave.leave_number) : "-" },
     { label: "Nama Santri", value: leave?.student?.name ?? "-" },
@@ -71,7 +114,7 @@ const PerizinanDetailPage: React.FC = () => {
     { label: "Ada Sanksi?", value: toYesNo(leave?.has_penalty) },
     { label: "Terlambat?", value: toYesNo(leave?.is_overdue) },
     { label: "Hari Terlambat", value: leave?.days_late ?? "-" },
-    { label: "Catatan", value: leave?.notes ?? "-" },
+    { label: "Catatan", value: renderNotes(leave?.notes) },
     { label: "Dibuat", value: formatDate(leave?.created_at) },
     { label: "Diperbarui", value: formatDate(leave?.updated_at) },
   ];
