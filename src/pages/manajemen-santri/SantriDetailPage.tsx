@@ -21,7 +21,7 @@ import {
 import ActionButton from '@/components/ActionButton';
 import SantriViolationTimeline from '@/components/SantriViolationTimeline';
 import SantriEducationTab from '@/components/SantriEducationTab';
-import { TransactionHistoryTable } from '@/components/TransactionHistoryTable';
+import { SantriKeuanganTab } from '@/components/SantriKeuanganTab';
 import StudentPhotoUploadDialog from '@/components/StudentPhotoUploadDialog';
 import AssignRoomDialog from '@/components/AssignRoomDialog';
 import { useReactToPrint } from 'react-to-print';
@@ -250,11 +250,7 @@ const SantriDetailPage: React.FC = () => {
                       <TabsContent value="pendidikan" className="mt-4"><SantriEducationTab studentId={santri.id} /></TabsContent>
                       <TabsContent value="pelanggaran" className="mt-4"><SantriViolationTimeline studentId={santri.id} /></TabsContent>
                       <TabsContent value="keuangan" className="mt-4">
-                        {santri.nis ? (
-                          <TransactionHistoryTable accountNumber={santri.nis} />
-                        ) : (
-                          <div className="text-center text-muted-foreground p-4">NIS tidak tersedia untuk menampilkan data keuangan.</div>
-                        )}
+                        <SantriKeuanganTab studentId={santri.id} accountNumber={santri.nis} />
                       </TabsContent>
                     </Tabs>
                   </CardContent>
