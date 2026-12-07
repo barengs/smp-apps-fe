@@ -91,7 +91,7 @@ const LeaveStatsCard: React.FC<Props> = ({ stats, isLoading }) => {
             <div className="text-3xl font-bold">{formatNumber(stats?.total_leaves)}</div>
 
             <div className="grid grid-cols-2 gap-2">
-              <StatItem label="Pending" value={status.pending} icon={AlertTriangle} colorClass="text-yellow-600" />
+              <StatItem label="Ditunda" value={status.pending} icon={AlertTriangle} colorClass="text-yellow-600" />
               <StatItem label="Disetujui" value={status.approved} icon={CheckCircle2} colorClass="text-green-600" />
               <StatItem label="Ditolak" value={status.rejected} icon={XCircle} colorClass="text-red-600" />
               <StatItem label="Selesai" value={status.completed} icon={CheckCircle2} colorClass="text-blue-600" />
@@ -99,7 +99,7 @@ const LeaveStatsCard: React.FC<Props> = ({ stats, isLoading }) => {
 
             <div className="grid grid-cols-2 gap-2">
               <StatItem label="Terlambat Kembali" value={stats?.overdue_count} icon={Clock} colorClass="text-orange-600" />
-              <StatItem label="Dengan Penalti" value={stats?.with_penalty_count} icon={Shield} colorClass="text-purple-600" />
+              <StatItem label="Takzir/Sanksi" value={stats?.with_penalty_count} icon={Shield} colorClass="text-purple-600" />
             </div>
 
             <div className="space-y-2">
