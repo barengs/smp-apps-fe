@@ -46,6 +46,32 @@ const DetailRow: React.FC<{ label: string; value?: React.ReactNode }> = ({ label
   </div>
 );
 
+function parseBirthDateFromNik(nik?: string | null): Date | null {
+  if (!nik) return null;
+  const digits = String(nik).replace(/\D/g, '');
+  if (digits.length !== 16) return null;
+
+  let day = parseInt(digits.slice(6, 8), 10);
+  const month = parseInt(digits.slice(8, 10), 10);
+  const yearTwo = parseInt(digits.slice(10, 12), 10);
+
+  if (day > 40) day -= 40;
+  if (day < 1 || day > 31 || month < 1 || month > 12) return null;
+
+  const currentYearTwo = new Date().getFullYear() % 100;
+  const fullYear = yearTwo <= currentYearTwo ? 2000 + yearTwo : 1900 + yearTwo;
+
+  const date = new Date(fullYear, month - 1, day);
+  if (
+    date.getFullYear() !== fullYear ||
+    date.getMonth() !== month - 1 ||
+    date.getDate() !== day
+  ) {
+    return null;
+  }
+  return date;
+}
+
 const StaffDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -259,13 +285,17 @@ const StaffDetailPage: React.FC = () => {
               <DetailRow
                 label="Tempat, Tanggal Lahir"
                 value={(() => {
-                  const formattedDate = staffData.birth_date
-                    ? new Date(staffData.birth_date).toLocaleDateString('id-ID', {
-                        year: 'numeric',
-                        month: 'long',
-                        day: 'numeric',
-                      })
-                    : '';
+                  const birthDateObj = staffData.birth_date
+                    ? new Date(staffData.birth_date)
+                    : parseBirthDateFromNik(staffData.nik);
+                  const formattedDate =
+                    birthDateObj && !isNaN(birthDateObj.getTime())
+                      ? birthDateObj.toLocaleDateString('id-ID', {
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric',
+                        })
+                      : '';
                   if (staffData.birth_place && formattedDate) {
                     return `${staffData.birth_place}, ${formattedDate}`;
                   }

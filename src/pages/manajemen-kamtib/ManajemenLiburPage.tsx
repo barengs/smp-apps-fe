@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import DashboardLayout from '@/layouts/DashboardLayout';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, Calendar, Trash2, Edit2, CheckCircle2, FileSpreadsheet, PlaneTakeoff, PlaneLanding, Clock } from 'lucide-react';
+import { PlusCircle, Calendar, Trash2, Edit2, CheckCircle2, XCircle, FileSpreadsheet, PlaneTakeoff, PlaneLanding, Clock } from 'lucide-react';
 import { useSelector } from 'react-redux';
 import type { RootState } from '@/store';
 import {
