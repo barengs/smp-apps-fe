@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import DashboardLayout from '../../layouts/DashboardLayout';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { HolidayCountdownAlert, getHolidayRemainingDays } from '@/components/HolidayCountdownAlert';
 import { ShieldAlert, LogOut, FileWarning, CalendarCheck, PlaneTakeoff, PlaneLanding, Loader2, Search, X } from 'lucide-react';
 import { useGetKamtibStatisticsQuery, useGetKamtibHolidayStudentsQuery } from '../../store/slices/dashboardApi';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from 'recharts';
@@ -194,7 +195,17 @@ const KamtibDashboard: React.FC = () => {
 
   return (
     <DashboardLayout title="Dashboard Manajemen Kamtib" role="administrasi">
-      
+      {holiday && (
+        <HolidayCountdownAlert
+          title={holiday.title}
+          startDate={holiday.start_date}
+          endDate={holiday.end_date}
+          pendingReturnCount={holiday.pending_count}
+          audience="kamtib"
+          className="mb-6"
+        />
+      )}
+
       {/* KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
         <Card className="transition-all hover:shadow-md">
@@ -230,6 +241,13 @@ const KamtibDashboard: React.FC = () => {
                 <div className="text-2xl font-bold truncate" title={holiday.title}>{holiday.title}</div>
                 <p className="text-xs text-muted-foreground mt-1 truncate">
                   {holiday.start_date} s/d {holiday.end_date}
+                  {(() => {
+                    const rem = getHolidayRemainingDays(holiday.end_date);
+                    if (rem === null) return '';
+                    if (rem > 0) return ` • ${rem} hari lagi`;
+                    if (rem === 0) return ' • Berakhir hari ini';
+                    return ` • Lewat ${Math.abs(rem)} hari`;
+                  })()}
                 </p>
               </>
             ) : (

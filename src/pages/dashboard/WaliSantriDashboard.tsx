@@ -6,6 +6,8 @@ import { useSelector } from 'react-redux';
 import { selectCurrentUser, selectIsAuthenticated } from '@/store/slices/authSlice';
 import { useNavigate } from 'react-router-dom';
 import { useGetControlPanelSettingsQuery } from '@/store/slices/controlPanelApi';
+import { useGetHolidayPeriodsQuery } from '@/store/slices/holidayApi';
+import { HolidayCountdownAlert } from '@/components/HolidayCountdownAlert';
 import {
   useGetProfileDetailsQuery,
   useGetSantriByParentNikQuery,
@@ -50,6 +52,9 @@ const WaliSantriDashboard: React.FC = () => {
 
   const { data: settingsResponse } = useGetControlPanelSettingsQuery();
   const settings = settingsResponse?.data;
+
+  const { data: holidayPeriodsResponse } = useGetHolidayPeriodsQuery();
+  const activeHoliday = (holidayPeriodsResponse?.data || []).find((p) => p.status === 'active');
 
   // Dapatkan NIK dari user atau fetch profile
   const storedNik = currentUser?.profile?.nik;
@@ -151,6 +156,17 @@ const WaliSantriDashboard: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* Banner Masa Liburan Aktif */}
+      {activeHoliday && (
+        <HolidayCountdownAlert
+          title={activeHoliday.name}
+          startDate={activeHoliday.start_date}
+          endDate={activeHoliday.end_date}
+          audience="wali"
+          className="mb-6"
+        />
+      )}
 
       {/* Banner Tunggakan jika ada */}
       {arrears?.has_arrears && currentStudent && (
