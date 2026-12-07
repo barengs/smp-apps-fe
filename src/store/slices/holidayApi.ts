@@ -15,6 +15,10 @@ export interface HolidayPeriod {
     end_date: string;
     status: 'active' | 'inactive';
     requirements: HolidayRequirement[];
+    total_santri?: number;
+    checkout_count?: number;
+    checkin_count?: number;
+    not_returned_count?: number;
 }
 
 export interface StudentHolidayRequirementStatus {
