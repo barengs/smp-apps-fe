@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import DashboardLayout from '../../layouts/DashboardLayout';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { HolidayCountdownAlert, getHolidayRemainingDays } from '@/components/HolidayCountdownAlert';
@@ -155,6 +156,7 @@ const HolidayStudentsModal = ({
 };
 
 const KamtibDashboard: React.FC = () => {
+  const navigate = useNavigate();
   const { data: response, isLoading, isError } = useGetKamtibStatisticsQuery();
   const [modalStatus, setModalStatus] = useState<'checkout' | 'checkin' | 'not_returned' | null>(null);
   const [modalTitle, setModalTitle] = useState('');
@@ -208,7 +210,10 @@ const KamtibDashboard: React.FC = () => {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-        <Card className="transition-all hover:shadow-md">
+        <Card
+          onClick={() => navigate('/dashboard/manajemen-kamtib/pelanggaran')}
+          className="cursor-pointer transition-all hover:shadow-md hover:border-red-300"
+        >
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Pelanggaran Hari Ini</CardTitle>
             <ShieldAlert className="h-6 w-6 text-red-500" />
@@ -219,7 +224,10 @@ const KamtibDashboard: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Card className="transition-all hover:shadow-md">
+        <Card
+          onClick={() => navigate('/dashboard/manajemen-kamtib/perizinan')}
+          className="cursor-pointer transition-all hover:shadow-md hover:border-amber-300"
+        >
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Izin Aktif</CardTitle>
             <FileWarning className="h-6 w-6 text-amber-500" />
@@ -230,7 +238,16 @@ const KamtibDashboard: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Card className="transition-all hover:shadow-md">
+        <Card
+          onClick={() =>
+            navigate(
+              holiday?.id
+                ? `/dashboard/manajemen-kamtib/libur-santri/${holiday.id}`
+                : '/dashboard/manajemen-kamtib/manajemen-libur'
+            )
+          }
+          className="cursor-pointer transition-all hover:shadow-md hover:border-blue-300"
+        >
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Status Liburan</CardTitle>
             <CalendarCheck className="h-6 w-6 text-blue-500" />
