@@ -256,11 +256,35 @@ const StaffDetailPage: React.FC = () => {
               <DetailRow label="Email" value={staffData.email} />
               <DetailRow label="Kode Staf" value={staffData.code} />
               <DetailRow label="NIK" value={staffData.nik} />
+              <DetailRow
+                label="Tempat, Tanggal Lahir"
+                value={(() => {
+                  const formattedDate = staffData.birth_date
+                    ? new Date(staffData.birth_date).toLocaleDateString('id-ID', {
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric',
+                      })
+                    : '';
+                  if (staffData.birth_place && formattedDate) {
+                    return `${staffData.birth_place}, ${formattedDate}`;
+                  }
+                  return staffData.birth_place || formattedDate || '-';
+                })()}
+              />
               <DetailRow label="Telepon" value={staffData.phone} />
               <DetailRow label="Alamat" value={staffData.address} />
               <DetailRow label="Kode Pos" value={staffData.zip_code} />
               <DetailRow label="Username" value={staffData.user?.name || ''} />
-              <DetailRow label="Gender" value={staffData.gender} />
+              <DetailRow
+                label="Gender"
+                value={(() => {
+                  const g = String(staffData.gender || '').trim().toUpperCase();
+                  if (g === 'L') return 'Laki-Laki';
+                  if (g === 'P') return 'Perempuan';
+                  return staffData.gender || '-';
+                })()}
+              />
               <DetailRow label="Status" value={staffData.status} />
               <DetailRow label="Peran" value={
                 roles && roles.length > 0 ? (
