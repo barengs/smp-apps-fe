@@ -507,10 +507,24 @@ const PerizinanPage: React.FC = () => {
               : statusRaw === 'rejected' || statusRaw === 'cancelled' || statusRaw === 'overdue'
                 ? 'destructive'
                 : 'secondary';
+        const STATUS_LABELS: Record<string, string> = {
+          pending: 'Ditunda',
+          requested: 'Diajukan',
+          approved: 'Disetujui',
+          rejected: 'Ditolak',
+          cancelled: 'Dibatalkan',
+          canceled: 'Dibatalkan',
+          completed: 'Selesai',
+          returned: 'Sudah Kembali',
+          active: 'Aktif',
+          in_progress: 'Berlangsung',
+          overdue: 'Terlambat',
+        };
         const label =
-          statusRaw
+          STATUS_LABELS[statusRaw] ??
+          (statusRaw
             ? statusRaw.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
-            : '-';
+            : '-');
         return (
           <Badge
             variant={statusVariant as any}
