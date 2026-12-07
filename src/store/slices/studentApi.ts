@@ -35,6 +35,8 @@ export interface Student {
   village_id?: number;
   village?: string;
   district?: string;
+  regency?: string | null;
+  city?: string | null;
   postal_code?: string;
   hostel_id?: number;
   program_id?: number;
