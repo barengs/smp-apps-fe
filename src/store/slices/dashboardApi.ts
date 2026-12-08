@@ -49,10 +49,31 @@ export interface KamtibTrend {
   total: number;
 }
 
+export interface KamtibActiveLeave {
+  id: number;
+  leave_number: string | null;
+  student_id: number;
+  nis: string;
+  student_name: string;
+  hostel_name: string;
+  room_name: string;
+  program_name: string;
+  leave_type: string;
+  reason: string | null;
+  destination: string | null;
+  start_date: string | null;
+  end_date: string | null;
+  expected_return_date: string | null;
+  duration_days: number;
+  remaining_days: number;
+  status: string;
+}
+
 export interface GetKamtibStatisticsResponse {
   status: string;
   data: {
     active_leaves: number;
+    active_leaves_list?: KamtibActiveLeave[];
     violations_today: number;
     holiday: KamtibHolidayStats | null;
     trends: {

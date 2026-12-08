@@ -3,10 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import DashboardLayout from '../../layouts/DashboardLayout';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { HolidayCountdownAlert, getHolidayRemainingDays } from '@/components/HolidayCountdownAlert';
-import { ShieldAlert, LogOut, FileWarning, CalendarCheck, PlaneTakeoff, PlaneLanding, Loader2, Search, X } from 'lucide-react';
+import { ShieldAlert, LogOut, FileWarning, CalendarCheck, PlaneTakeoff, PlaneLanding, Loader2, Search, X, Clock } from 'lucide-react';
 import { useGetKamtibStatisticsQuery, useGetKamtibHolidayStudentsQuery } from '../../store/slices/dashboardApi';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from 'recharts';
 import { Progress } from '@/components/ui/progress';
+import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -155,11 +156,71 @@ const HolidayStudentsModal = ({
   );
 };
 
+const formatShortDate = (dateStr?: string | null) => {
+  if (!dateStr) return '-';
+  const d = new Date(dateStr);
+  if (Number.isNaN(d.getTime())) return dateStr;
+  return d.toLocaleDateString('id-ID', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+};
+
+const renderRemainingBadge = (remainingDays: number) => {
+  if (remainingDays < 0) {
+    return (
+      <Badge variant="destructive" className="gap-1">
+        <Clock className="h-3 w-3" />
+        Terlambat {Math.abs(remainingDays)} hari
+      </Badge>
+    );
+  }
+  if (remainingDays === 0) {
+    return (
+      <Badge className="gap-1 bg-amber-500 text-white hover:bg-amber-600">
+        <Clock className="h-3 w-3" />
+        Berakhir hari ini
+      </Badge>
+    );
+  }
+  if (remainingDays === 1) {
+    return (
+      <Badge className="gap-1 bg-amber-100 text-amber-800 border-amber-300 hover:bg-amber-100">
+        <Clock className="h-3 w-3" />
+        Sisa 1 hari
+      </Badge>
+    );
+  }
+  return (
+    <Badge className="gap-1 bg-emerald-100 text-emerald-800 border-emerald-300 hover:bg-emerald-100">
+      <Clock className="h-3 w-3" />
+      Sisa {remainingDays} hari
+    </Badge>
+  );
+};
+
 const KamtibDashboard: React.FC = () => {
   const navigate = useNavigate();
   const { data: response, isLoading, isError } = useGetKamtibStatisticsQuery();
   const [modalStatus, setModalStatus] = useState<'checkout' | 'checkin' | 'not_returned' | null>(null);
   const [modalTitle, setModalTitle] = useState('');
+  const [leaveSearchTerm, setLeaveSearchTerm] = useState('');
+
+  const activeLeavesList = response?.data?.active_leaves_list || [];
+
+  const filteredActiveLeaves = useMemo(() => {
+    const q = leaveSearchTerm.trim().toLowerCase();
+    if (!q) return activeLeavesList;
+    return activeLeavesList.filter((leave) =>
+      (leave.student_name || '').toLowerCase().includes(q) ||
+      (leave.nis || '').toLowerCase().includes(q) ||
+      (leave.hostel_name || '').toLowerCase().includes(q) ||
+      (leave.room_name || '').toLowerCase().includes(q) ||
+      (leave.leave_type || '').toLowerCase().includes(q) ||
+      (leave.leave_number || '').toLowerCase().includes(q)
+    );
+  }, [activeLeavesList, leaveSearchTerm]);
 
   const handleOpenModal = (status: 'checkout' | 'checkin' | 'not_returned', title: string) => {
     setModalStatus(status);
@@ -371,7 +432,105 @@ const KamtibDashboard: React.FC = () => {
           </CardContent>
         </Card>
       </div>
-      
+
+      {/* Active Leaves Table */}
+      <Card className="mb-6">
+        <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <CardTitle>Daftar Santri Sedang Izin</CardTitle>
+            <CardDescription>
+              Menampilkan {filteredActiveLeaves.length} dari {activeLeavesList.length} santri sedang izin
+            </CardDescription>
+          </div>
+          <div className="relative w-full sm:w-72">
+            <Search className="w-4 h-4 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2" />
+            <Input
+              type="text"
+              placeholder="Cari nama, NIS, asrama, jenis izin..."
+              value={leaveSearchTerm}
+              onChange={(e) => setLeaveSearchTerm(e.target.value)}
+              className="pl-8 pr-8 h-9 text-sm"
+            />
+            {leaveSearchTerm && (
+              <button
+                type="button"
+                onClick={() => setLeaveSearchTerm('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        </CardHeader>
+        <CardContent>
+          <ScrollArea className="max-h-[420px] rounded-md border">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-[60px]">No</TableHead>
+                  <TableHead>Santri</TableHead>
+                  <TableHead>Asrama / Kamar</TableHead>
+                  <TableHead>Jenis Izin</TableHead>
+                  <TableHead>Periode Izin</TableHead>
+                  <TableHead>Waktu Tersisa</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredActiveLeaves.length > 0 ? (
+                  filteredActiveLeaves.map((leave, index) => (
+                    <TableRow
+                      key={leave.id}
+                      onClick={() => navigate(`/dashboard/manajemen-kamtib/perizinan/${leave.id}`)}
+                      className="cursor-pointer hover:bg-muted/50"
+                    >
+                      <TableCell className="font-medium">{index + 1}</TableCell>
+                      <TableCell>
+                        <div className="font-medium">{leave.student_name}</div>
+                        <div className="text-xs text-muted-foreground">NIS: {leave.nis}</div>
+                      </TableCell>
+                      <TableCell>
+                        <div>{leave.hostel_name}</div>
+                        <div className="text-xs text-muted-foreground">{leave.room_name}</div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="font-medium">{leave.leave_type}</div>
+                        {leave.leave_number && (
+                          <div className="text-xs text-muted-foreground">{leave.leave_number}</div>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <div className="text-sm">
+                          {formatShortDate(leave.start_date)} – {formatShortDate(leave.end_date)}
+                        </div>
+                        <div className="text-xs text-muted-foreground">{leave.duration_days} hari</div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex flex-col items-start gap-1">
+                          {renderRemainingBadge(leave.remaining_days)}
+                          {leave.expected_return_date && (
+                            <span className="text-xs text-muted-foreground">
+                              Batas kembali: {formatShortDate(leave.expected_return_date)}
+                            </span>
+                          )}
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={6} className="text-center h-24 text-muted-foreground">
+                      {activeLeavesList.length === 0
+                        ? 'Tidak ada santri yang sedang izin hari ini.'
+                        : 'Tidak ada data santri izin yang sesuai pencarian.'}
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </ScrollArea>
+        </CardContent>
+      </Card>
+
       {holiday && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
           <Card>
