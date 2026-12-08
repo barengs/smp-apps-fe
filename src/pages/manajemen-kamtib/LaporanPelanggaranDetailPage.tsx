@@ -46,8 +46,8 @@ const LaporanPelanggaranDetailPage: React.FC = () => {
     const s = String(status).toLowerCase();
     if (s === "active") return "success";
     if (s === "cancelled") return "destructive";
-    if (s === "processed" || s === "completed") return "secondary";
-    if (s === "verified") return "success";
+    if (s === "processed" || s === "completed") return "success";
+    if (s === "verified") return "warning";
     return "outline";
   };
 
@@ -57,9 +57,9 @@ const LaporanPelanggaranDetailPage: React.FC = () => {
       case "pending":
         return "Menunggu";
       case "verified":
-        return "Terverifikasi";
+        return "Sudah Dipanggil";
       case "processed":
-        return "Diproses";
+        return "Sudah Melaksanakan Takzir";
       case "cancelled":
         return "Dibatalkan";
       default:

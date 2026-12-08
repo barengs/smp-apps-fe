@@ -27,7 +27,9 @@ interface StatusUpdateDialogProps {
 const toIndonesian = (status: string) => {
   switch (status) {
     case "verified":
-      return "Terverifikasi";
+      return "Sudah Dipanggil";
+    case "processed":
+      return "Sudah Melaksanakan Takzir";
     case "cancelled":
       return "Dibatalkan";
     default:
@@ -74,13 +76,13 @@ const StatusUpdateDialog: React.FC<StatusUpdateDialogProps> = ({
   currentStatus,
   currentReport,
 }) => {
-  const [selected, setSelected] = React.useState<"verified" | "cancelled" | null>(null);
+  const [selected, setSelected] = React.useState<"verified" | "processed" | null>(null);
   const [updateStatus, { isLoading }] = useUpdateStudentViolationStatusMutation();
 
   React.useEffect(() => {
     const norm = (currentStatus || "").toLowerCase();
-    if (norm === "verified" || norm === "cancelled") {
-      setSelected(norm as "verified" | "cancelled");
+    if (norm === "verified" || norm === "processed") {
+      setSelected(norm as "verified" | "processed");
     } else {
       setSelected("verified");
     }
@@ -123,7 +125,7 @@ const StatusUpdateDialog: React.FC<StatusUpdateDialogProps> = ({
         <DialogHeader>
           <DialogTitle>Ganti Status Laporan</DialogTitle>
           <DialogDescription>
-            Pilih status baru untuk laporan ini. Status yang tersedia: Terverifikasi atau Dibatalkan.
+            Pilih status baru untuk laporan ini. Status yang tersedia: Sudah Dipanggil atau Sudah Melaksanakan Takzir.
           </DialogDescription>
         </DialogHeader>
 
@@ -132,19 +134,19 @@ const StatusUpdateDialog: React.FC<StatusUpdateDialogProps> = ({
             <Label>Status baru</Label>
             <RadioGroup
               value={selected ?? undefined}
-              onValueChange={(v) => setSelected(v as "verified" | "cancelled")}
+              onValueChange={(v) => setSelected(v as "verified" | "processed")}
               className="grid grid-cols-1 sm:grid-cols-2 gap-3"
             >
               <div className="flex items-center space-x-2 rounded-md border p-3">
                 <RadioGroupItem value="verified" id="status-verified" />
                 <Label htmlFor="status-verified" className="cursor-pointer">
-                  Terverifikasi
+                  Sudah Dipanggil
                 </Label>
               </div>
               <div className="flex items-center space-x-2 rounded-md border p-3">
-                <RadioGroupItem value="cancelled" id="status-cancelled" />
-                <Label htmlFor="status-cancelled" className="cursor-pointer">
-                  Dibatalkan
+                <RadioGroupItem value="processed" id="status-processed" />
+                <Label htmlFor="status-processed" className="cursor-pointer">
+                  Sudah Melaksanakan Takzir
                 </Label>
               </div>
             </RadioGroup>

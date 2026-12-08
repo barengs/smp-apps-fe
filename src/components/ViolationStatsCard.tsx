@@ -119,8 +119,8 @@ const ViolationStatsCard: React.FC<Props> = ({ stats, isLoading }) => {
 
             <div className="grid grid-cols-2 gap-2">
               <StatItem label="Pending" value={stats?.by_status?.pending} icon={AlertTriangle} colorClass="text-yellow-600" />
-              <StatItem label="Terverifikasi" value={stats?.by_status?.verified} icon={CheckCircle2} colorClass="text-green-600" />
-              <StatItem label="Diproses" value={stats?.by_status?.processed} icon={Cog} colorClass="text-blue-600" />
+              <StatItem label="Sudah Dipanggil" value={stats?.by_status?.verified} icon={CheckCircle2} colorClass="text-green-600" />
+              <StatItem label="Sudah Melaksanakan Takzir" value={stats?.by_status?.processed} icon={Cog} colorClass="text-blue-600" />
               <StatItem label="Dibatalkan" value={stats?.by_status?.cancelled} icon={XCircle} colorClass="text-red-600" />
             </div>
 
