@@ -13,7 +13,7 @@ interface DistrictApiData {
   code: string;
   city_code: string;
   name: string;
-  city: NestedCityData;
+  city?: NestedCityData | null;
 }
 
 // Raw response structure from the API with 'data' wrapper

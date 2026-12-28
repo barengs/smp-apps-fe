@@ -88,9 +88,10 @@ const SantriEditPage: React.FC = () => {
     resolver: zodResolver(studentEditSchema),
   });
 
-  // ADDED: state untuk step wizard
+  // ADDED: state untuk step wizard & tampilan kabupaten hasil resolve
   const steps = ['Data Pribadi', 'Alamat & Kontak', 'Asrama & Program', 'Foto'];
   const [currentStep, setCurrentStep] = useState(0);
+  const [resolvedRegency, setResolvedRegency] = useState<string>('');
 
   useEffect(() => {
     if (santri) {
@@ -119,6 +120,7 @@ const SantriEditPage: React.FC = () => {
         user_id: santri.user_id ?? undefined,
         deleted_at: santri.deleted_at ?? undefined,
       });
+      setResolvedRegency(santri.regency || santri.city || '');
     }
   }, [santri]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -130,13 +132,15 @@ const SantriEditPage: React.FC = () => {
         getDistrictByNik(watchedNik).then((result) => {
           if (result.data) {
             form.setValue('district', result.data.name, { shouldValidate: true, shouldDirty: true });
+            form.setValue('village_id', undefined, { shouldDirty: true });
+            setResolvedRegency(result.data.city?.name || '');
           }
         });
       }
     }
   }, [watchedNik, getDistrictByNik]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Auto-fill district from NIK when moving to step 2
+  // Auto-fill district & city preview from NIK
   const handleFillFromNik = async () => {
     const nik = form.getValues('nik');
     if (!nik || nik.length < 6) {
@@ -145,8 +149,15 @@ const SantriEditPage: React.FC = () => {
     }
     const result = await getDistrictByNik(nik);
     if (result.data) {
-      form.setValue('district', result.data.name);
-      toast.showSuccess(`Kecamatan ditemukan: ${result.data.name}`);
+      form.setValue('district', result.data.name, { shouldValidate: true, shouldDirty: true });
+      form.setValue('village_id', undefined, { shouldDirty: true });
+      const cityName = result.data.city?.name || '';
+      setResolvedRegency(cityName);
+      toast.showSuccess(
+        cityName
+          ? `Wilayah ditemukan: Kec. ${result.data.name}, ${cityName}`
+          : `Kecamatan ditemukan: ${result.data.name}`
+      );
     } else {
       toast.showError('Kecamatan tidak ditemukan untuk NIK tersebut.');
     }
@@ -430,7 +441,13 @@ const SantriEditPage: React.FC = () => {
                         <FormItem>
                           <FormLabel>Desa</FormLabel>
                           <FormControl>
-                            <Input {...field} />
+                            <Input
+                              {...field}
+                              onChange={(e) => {
+                                field.onChange(e);
+                                form.setValue('village_id', undefined, { shouldDirty: true });
+                              }}
+                            />
                           </FormControl>
                         </FormItem>
                       )}
@@ -453,11 +470,28 @@ const SantriEditPage: React.FC = () => {
                             </button>
                           </div>
                           <FormControl>
-                            <Input {...field} placeholder="Nama kecamatan" />
+                            <Input
+                              {...field}
+                              placeholder="Nama kecamatan"
+                              onChange={(e) => {
+                                field.onChange(e);
+                                form.setValue('village_id', undefined, { shouldDirty: true });
+                                setResolvedRegency('');
+                              }}
+                            />
                           </FormControl>
                         </FormItem>
                       )}
                     />
+                    <div className="space-y-2">
+                      <FormLabel>Kabupaten / Kota</FormLabel>
+                      <Input
+                        value={resolvedRegency}
+                        readOnly
+                        placeholder="Otomatis dicocokkan saat disimpan"
+                        className="bg-muted/50 text-muted-foreground"
+                      />
+                    </div>
                     <FormField
                       control={form.control}
                       name="postal_code"

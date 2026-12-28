@@ -24,6 +24,7 @@ import SantriEducationTab from '@/components/SantriEducationTab';
 import { SantriKeuanganTab } from '@/components/SantriKeuanganTab';
 import StudentPhotoUploadDialog from '@/components/StudentPhotoUploadDialog';
 import AssignRoomDialog from '@/components/AssignRoomDialog';
+import { formatFullAddress } from '@/utils/addressFormat';
 import { useReactToPrint } from 'react-to-print';
 import { useGetStudentRoomHistoryQuery } from '@/store/slices/studentApi';
 import {
@@ -231,16 +232,13 @@ const SantriDetailPage: React.FC = () => {
                       <DetailRow label="Telepon" value={santri.phone || '-'} />
                       <DetailRow
                         label="Alamat"
-                        value={
-                          [
-                            santri.address,
-                            santri.village ? `Desa ${santri.village}` : null,
-                            santri.district ? `Kec. ${santri.district}` : null,
-                            santri.regency || santri.city || null,
-                          ]
-                            .filter(Boolean)
-                            .join(', ') || '-'
-                        }
+                        value={formatFullAddress({
+                          address: santri.address,
+                          village: santri.village,
+                          district: santri.district,
+                          regency: santri.regency || santri.city || null,
+                          postalCode: santri.postal_code,
+                        })}
                       />
                       <DetailRow label="Nama Orang Tua" value={getParentLinks(santri.parents)} />
                       <DetailRow label="Tanggal Dibuat" value={new Date(santri.created_at).toLocaleString('id-ID')} />

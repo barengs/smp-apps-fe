@@ -3,6 +3,9 @@ import { Document, Page, Text, View, StyleSheet, Image, pdf } from '@react-pdf/r
 import type { Parent, Student as ParentStudent } from '@/store/slices/parentApi';
 import type { Student as DetailStudent } from '@/store/slices/studentApi';
 import { imageUrlToBase64, resolveKopSuratBase64 } from '@/utils/pdfExport';
+import { formatFullAddress, type AddressParts } from '@/utils/addressFormat';
+
+export { formatFullAddress, type AddressParts };
 
 export interface SantriPdfItem {
   id?: number;
@@ -27,66 +30,7 @@ export interface SantriWaliPdfData {
   students: SantriPdfItem[];
 }
 
-export interface AddressParts {
-  address?: string | null;
-  village?: string | null;
-  district?: string | null;
-  regency?: string | null;
-  postalCode?: string | null;
-}
-
 const cleanText = (value?: string | null): string => (value || '').trim();
-
-const containsNormalized = (haystack: string, needle: string): boolean => {
-  if (!haystack || !needle) return false;
-  return haystack.toLowerCase().includes(needle.toLowerCase());
-};
-
-/**
- * Formats a complete address without duplicating village/district/regency names
- * that are already present inside the main address text.
- */
-export const formatFullAddress = ({
-  address,
-  village,
-  district,
-  regency,
-  postalCode,
-}: AddressParts): string => {
-  const parts: string[] = [];
-  const baseAddress = cleanText(address);
-  if (baseAddress && baseAddress !== '-') {
-    parts.push(baseAddress);
-  }
-
-  const villageText = cleanText(village);
-  if (villageText && villageText !== '-' && !containsNormalized(baseAddress, villageText)) {
-    const label = /^(desa|ds\.?|kelurahan|kel\.?)\b/i.test(villageText)
-      ? villageText
-      : `Desa ${villageText}`;
-    parts.push(label);
-  }
-
-  const districtText = cleanText(district);
-  if (districtText && districtText !== '-' && !containsNormalized(baseAddress, districtText)) {
-    const label = /^(kecamatan|kec\.?)\b/i.test(districtText)
-      ? districtText
-      : `Kec. ${districtText}`;
-    parts.push(label);
-  }
-
-  const regencyText = cleanText(regency);
-  if (regencyText && regencyText !== '-' && !containsNormalized(baseAddress, regencyText)) {
-    parts.push(regencyText);
-  }
-
-  const postalText = cleanText(postalCode);
-  if (postalText && postalText !== '-' && !containsNormalized(baseAddress, postalText)) {
-    parts.push(postalText);
-  }
-
-  return parts.length > 0 ? parts.join(', ') : '-';
-};
 
 /**
  * Formats hostel and active room name consistently.
