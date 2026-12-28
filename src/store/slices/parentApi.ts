@@ -16,12 +16,19 @@ export interface Student {
   born_at: string;
   last_education: string;
   village_id: number | null;
-  village: string;
-  district: string;
+  village?: string | null;
+  district?: string | null;
+  regency?: string | null;
   postal_code: string;
   phone: string;
   hostel_id: string;
   program_id: string;
+  hostel?: { id?: number; name: string } | null;
+  program?: { id?: number; name: string } | null;
+  current_room?: {
+    room_name?: string;
+    hostel_name?: string;
+  } | null;
   status: string;
   photo: string | null;
   user_id: string;
@@ -51,6 +58,9 @@ export interface Parent {
     card_address: string | null;
     domicile_address: string | null;
     village_id: number | null;
+    village?: string | null;
+    district?: string | null;
+    regency?: string | null;
     phone: string | null;
     email: string | null;
     occupation_id: number | null;
@@ -229,6 +239,7 @@ export const parentApi = smpApi.injectEndpoints({
 export const {
   useGetParentsQuery,
   useGetParentByIdQuery,
+  useLazyGetParentByIdQuery,
   useCreateParentMutation,
   useUpdateParentMutation,
   useDeleteParentMutation,

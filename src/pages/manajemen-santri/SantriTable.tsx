@@ -1,10 +1,21 @@
-import React, { useMemo, useState, useEffect, useRef } from 'react'; // Import useState, useEffect, useRef
+import React, { useMemo, useState, useEffect, useRef, useCallback } from 'react'; // Import useState, useEffect, useRef
 import { ColumnDef, SortingState, PaginationState, ColumnFiltersState } from '@tanstack/react-table'; // Import PaginationState, ColumnFiltersState
 import { Button } from '@/components/ui/button';
-import { CreditCard, Edit, FileText, RefreshCw } from 'lucide-react';
+import { CreditCard, Edit, FileText, Loader2, Printer, RefreshCw } from 'lucide-react';
 import * as toast from '@/utils/toast';
 import { DataTable } from '../../components/DataTable';
-import { useGetStudentsQuery, useExportStudentsMutation, useBackupStudentsMutation } from '@/store/slices/studentApi';
+import {
+  useGetStudentsQuery,
+  useLazyGetStudentByIdQuery,
+  useExportStudentsMutation,
+  useBackupStudentsMutation,
+} from '@/store/slices/studentApi';
+import { useLazyGetParentByIdQuery, useLazyGetParentByNikQuery } from '@/store/slices/parentApi';
+import {
+  buildSantriWaliPdfDataFromParent,
+  buildSantriWaliPdfDataFromStudent,
+  openSantriWaliPdf,
+} from '@/components/SantriWaliPdf';
 import { FetchBaseQueryError } from '@reduxjs/toolkit/query';
 import TableLoadingSkeleton from '../../components/TableLoadingSkeleton';
 import { useNavigate } from 'react-router-dom';
@@ -89,9 +100,46 @@ const SantriTable: React.FC<SantriTableProps> = ({ onAddData }) => {
   const navigate = useNavigate();
   const [sorting, setSorting] = useState<SortingState>([{ id: 'created_at', desc: true }]);
   const [importOpen, setImportOpen] = useState(false);
+  const [printingStudentId, setPrintingStudentId] = useState<number | null>(null);
   const [exportStudents, { isLoading: isExporting }] = useExportStudentsMutation();
   const [backupStudents, { isLoading: isBackingUp }] = useBackupStudentsMutation();
+  const [triggerGetStudentById] = useLazyGetStudentByIdQuery();
+  const [triggerGetParentById] = useLazyGetParentByIdQuery();
+  const [triggerGetParentByNik] = useLazyGetParentByNikQuery();
   const { canCreate, canEdit } = usePermissions();
+
+  const handlePrintPdf = useCallback(async (studentId: number) => {
+    setPrintingStudentId(studentId);
+    const loadingId = toast.showLoading('Menyiapkan PDF data santri & wali...');
+    try {
+      const studentDetail = await triggerGetStudentById(studentId).unwrap();
+      const rawParents = studentDetail.parents;
+      const parentObj = Array.isArray(rawParents) ? rawParents[0] : rawParents;
+
+      const parentUserId = parentObj?.user_id ? Number(parentObj.user_id) : NaN;
+      const parentNik = (parentObj?.nik || studentDetail.parent_id || '').trim();
+
+      let pdfData;
+      if (!Number.isNaN(parentUserId) && parentUserId > 0) {
+        const parentData = await triggerGetParentById(parentUserId).unwrap();
+        pdfData = buildSantriWaliPdfDataFromParent(parentData, studentDetail);
+      } else if (parentNik) {
+        const parentData = await triggerGetParentByNik(parentNik).unwrap();
+        pdfData = buildSantriWaliPdfDataFromParent(parentData, studentDetail);
+      } else {
+        pdfData = buildSantriWaliPdfDataFromStudent(studentDetail);
+      }
+
+      await openSantriWaliPdf(pdfData);
+      toast.showSuccess('PDF data santri & wali berhasil dibuat.');
+    } catch (err) {
+      console.error('Gagal mencetak PDF data santri & wali:', err);
+      toast.showError('Gagal membuat PDF data santri & wali.');
+    } finally {
+      toast.dismissToast(loadingId);
+      setPrintingStudentId(null);
+    }
+  }, [triggerGetStudentById, triggerGetParentById, triggerGetParentByNik]);
 
   // Pulihkan state tabel dari sessionStorage (pagination, search, filters)
   const [sessionState] = useState<SantriTableSessionState>(() => readSessionState());
@@ -313,35 +361,56 @@ const SantriTable: React.FC<SantriTableProps> = ({ onAddData }) => {
         header: 'Aksi',
         cell: ({ row }) => {
           const santri = row.original;
-          if (!canEdit) return <span className="text-muted-foreground text-xs">No Access</span>;
+          const isPrinting = printingStudentId === santri.id;
           return (
-            <div className="flex space-x-2">
+            <div className="flex items-center space-x-2">
               <Button
                 variant="outline"
-                className="h-8 px-2 text-xs"
+                size="icon"
+                className="h-8 w-8"
+                title="Print PDF Data Santri & Wali"
+                disabled={isPrinting}
                 onClick={(e) => {
                   e.stopPropagation();
-                  navigate(`/dashboard/santri/${santri.id}/edit`);
+                  handlePrintPdf(santri.id);
                 }}
               >
-                <Edit className="h-4 w-4 mr-1" /> Edit
+                {isPrinting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Printer className="h-4 w-4" />
+                )}
               </Button>
-              <Button
-                variant="outline"
-                className="h-8 px-2 text-xs border-primary text-primary hover:bg-primary/5"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  navigate(`/dashboard/santri/${santri.id}/agreement`);
-                }}
-              >
-                <FileText className="h-4 w-4 mr-1" /> Perjanjian
-              </Button>
+              {canEdit ? (
+                <>
+                  <Button
+                    variant="outline"
+                    className="h-8 px-2 text-xs"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      navigate(`/dashboard/santri/${santri.id}/edit`);
+                    }}
+                  >
+                    <Edit className="h-4 w-4 mr-1" /> Edit
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="h-8 px-2 text-xs border-primary text-primary hover:bg-primary/5"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      navigate(`/dashboard/santri/${santri.id}/agreement`);
+                    }}
+                  >
+                    <FileText className="h-4 w-4 mr-1" /> Perjanjian
+                  </Button>
+                </>
+              ) : null}
             </div>
           );
         },
       },
     ],
-    [navigate, canEdit]
+    [navigate, canEdit, printingStudentId, handlePrintPdf]
   );
 
   // Tampilkan skeleton HANYA saat load awal benar-benar kosong.

@@ -75,7 +75,13 @@ const extractStorageRelativePath = (input: string): string | null => {
     return trimmed.replace(/^\/?storage\//i, '').replace(/^\/+/, '') || null;
   }
 
-  if (!trimmed.startsWith('/') && (trimmed.startsWith('student-card/') || trimmed.startsWith('uploads/'))) {
+  if (
+    !trimmed.startsWith('/') &&
+    (trimmed.startsWith('student-card/') ||
+      trimmed.startsWith('uploads/') ||
+      trimmed.startsWith('students/') ||
+      trimmed.startsWith('parents/'))
+  ) {
     return trimmed;
   }
 

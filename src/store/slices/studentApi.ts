@@ -24,10 +24,26 @@ export interface Student {
     user_id: string | number;
     first_name: string;
     last_name?: string | null;
+    nik?: string;
+    kk?: string;
+    phone?: string | null;
+    card_address?: string | null;
+    domicile_address?: string | null;
+    village?: string | null;
+    district?: string | null;
+    regency?: string | null;
   } | {
     user_id: string | number;
     first_name: string;
     last_name?: string | null;
+    nik?: string;
+    kk?: string;
+    phone?: string | null;
+    card_address?: string | null;
+    domicile_address?: string | null;
+    village?: string | null;
+    district?: string | null;
+    regency?: string | null;
   }[] | null;
   parent_id?: string;
   kk?: string;
@@ -45,6 +61,9 @@ export interface Student {
 
   current_room?: {
     room_name?: string;
+    hostel_name?: string;
+    hostel_id?: number;
+    room_id?: number;
   } | null;
   active_student_card?: {
     id: number;
@@ -384,6 +403,7 @@ export const studentApi = smpApi.injectEndpoints({
 export const {
   useGetStudentsQuery,
   useGetStudentByIdQuery,
+  useLazyGetStudentByIdQuery,
   useCreateStudentMutation,
   useUpdateStudentMutation,
   useDeleteStudentMutation,

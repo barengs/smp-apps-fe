@@ -1,10 +1,17 @@
-import React, { useMemo, useState, useRef } from 'react';
+import React, { useMemo, useState, useRef, useCallback } from 'react';
 import { ColumnDef, PaginationState, SortingState } from '@tanstack/react-table';
 import { Button } from '@/components/ui/button';
-import { Edit, Download, Upload, Printer, X } from 'lucide-react';
+import { Edit, Download, Upload, Printer, X, Loader2 } from 'lucide-react';
 import * as toast from '@/utils/toast';
 import { DataTable } from '../../components/DataTable';
-import { useGetParentsQuery, useGetParentByIdQuery, useExportParentsMutation, useBackupParentsMutation } from '@/store/slices/parentApi';
+import {
+  useGetParentsQuery,
+  useGetParentByIdQuery,
+  useLazyGetParentByIdQuery,
+  useExportParentsMutation,
+  useBackupParentsMutation,
+} from '@/store/slices/parentApi';
+import { buildSantriWaliPdfDataFromParent, openSantriWaliPdf } from '@/components/SantriWaliPdf';
 import { FetchBaseQueryError } from '@reduxjs/toolkit/query';
 import TableLoadingSkeleton from '../../components/TableLoadingSkeleton';
 import { useNavigate } from 'react-router-dom';
@@ -32,9 +39,27 @@ const WaliSantriTable: React.FC = () => {
   const [importOpen, setImportOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [printWaliId, setPrintWaliId] = useState<number | null>(null);
+  const [printingPdfWaliId, setPrintingPdfWaliId] = useState<number | null>(null);
   const [selectedCardSide, setSelectedCardSide] = useState<'front' | 'back'>('front');
   const cardRef = useRef<HTMLDivElement>(null);
   const handlePrint = useReactToPrint({ contentRef: cardRef });
+  const [triggerGetParentById] = useLazyGetParentByIdQuery();
+
+  const handlePrintPdf = useCallback(async (waliId: number) => {
+    setPrintingPdfWaliId(waliId);
+    const loadingId = toast.showLoading('Menyiapkan PDF data wali & santri...');
+    try {
+      const parentData = await triggerGetParentById(waliId).unwrap();
+      await openSantriWaliPdf(buildSantriWaliPdfDataFromParent(parentData));
+      toast.showSuccess('PDF data wali & santri berhasil dibuat.');
+    } catch (err) {
+      console.error('Gagal mencetak PDF data wali & santri:', err);
+      toast.showError('Gagal membuat PDF data wali & santri.');
+    } finally {
+      toast.dismissToast(loadingId);
+      setPrintingPdfWaliId(null);
+    }
+  }, [triggerGetParentById]);
 
   // Fetch detail wali yang dipilih untuk dicetak
   const { data: selectedParentData, isLoading: isLoadingSelected } = useGetParentByIdQuery(
@@ -136,6 +161,7 @@ const WaliSantriTable: React.FC = () => {
         header: 'Aksi',
         cell: ({ row }) => {
           const waliSantri = row.original;
+          const isPrintingPdf = printingPdfWaliId === waliSantri.id;
           return (
             <div className="flex space-x-2">
               <Button
@@ -147,6 +173,23 @@ const WaliSantriTable: React.FC = () => {
                 }}
               >
                 <Edit className="h-4 w-4 mr-1" /> Edit
+              </Button>
+              <Button
+                variant="outline"
+                className="h-8 px-2 text-xs"
+                title="Print PDF Data Wali & Santri"
+                disabled={isPrintingPdf}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handlePrintPdf(waliSantri.id);
+                }}
+              >
+                {isPrintingPdf ? (
+                  <Loader2 className="h-4 w-4 mr-1 animate-spin" />
+                ) : (
+                  <Printer className="h-4 w-4 mr-1" />
+                )}
+                PDF
               </Button>
               <Button
                 variant="outline"
@@ -163,7 +206,7 @@ const WaliSantriTable: React.FC = () => {
         },
       },
     ],
-    []
+    [navigate, printingPdfWaliId, handlePrintPdf]
   );
 
   const handleExport = () => {
