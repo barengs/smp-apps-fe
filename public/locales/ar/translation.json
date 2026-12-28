@@ -255,5 +255,14 @@
   "actions.back": "رجوع",
   "genap": "زوجي",
   "ganjil": "فردي",
-  "sidebar.studentCardSettings": "إعدادات كارت الطالب"
+  "sidebar.studentCardSettings": "إعدادات كارت الطالب",
+  "registerPageTitle": "تسجيل حساب",
+  "loginPageTitle": "تسجيل الدخول",
+  "registrationProcessTitle": "إجراءات تسجيل الطلاب الجدد",
+  "step1Title": "الخطوة 1:",
+  "step1Description": "يقوم ولي الأمر بإنشاء حساب أولاً عبر النموذج المجاور.",
+  "step2Title": "الخطوة 2:",
+  "step2Description": "بعد التسجيل بنجاح، يمكن لولي الأمر تسجيل الدخول لاستكمال الملف الشخصي.",
+  "step3Title": "الخطوة 3:",
+  "step3Description": "بعد ذلك، يمكن لولي الأمر تسجيل ابنه أو الطالب الجديد عبر لوحة التحكم المتاحة."
 }
