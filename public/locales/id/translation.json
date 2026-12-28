@@ -3,6 +3,7 @@
     "login": "Masuk",
     "logout": "Keluar",
     "register": "Daftar",
+    "registerFormDescription": "Pendaftaran Santri Baru",
     "dashboard": "Dasbor",
     "welcomeTitle": "Selamat Datang di Sistem Manajemen Pondok Pesantren",
     "welcomeSubtitle": "Sistem Manajemen Pesantren Terpadu untuk Kemudahan Administrasi dan Pengelolaan Pondok Pesantren",

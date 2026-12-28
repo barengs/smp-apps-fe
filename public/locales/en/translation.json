@@ -3,6 +3,7 @@
   "login": "Login",
   "logout": "Logout",
   "register": "Register",
+  "registerFormDescription": "New Student Registration",
   "dashboard": "Dashboard",
   "welcomeTitle": "Welcome to the Pesantren Management System",
   "welcomeSubtitle": "Integrated Pesantren Management System for Easy Administration and Management of Pesantren",
